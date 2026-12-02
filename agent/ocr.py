@@ -31,7 +31,13 @@ def _tessdata() -> str | None:
 
 
 def available() -> bool:
-    if not _tesseract_cmd():
+    """Tesseract установлен И есть русский язык (models/tessdata, TESSDATA_PREFIX или папка Tesseract).
+    Без языка распознавание счёта бессмысленно — агент честно попросит PDF."""
+    cmd = _tesseract_cmd()
+    if not cmd:
+        return False
+    dirs = [ROOT / "models" / "tessdata", Path(os.getenv("TESSDATA_PREFIX") or "."), Path(cmd).parent / "tessdata"]
+    if not any((d / "rus.traineddata").exists() for d in dirs):
         return False
     try:
         import pytesseract  # noqa: F401
